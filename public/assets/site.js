@@ -99,7 +99,13 @@
       error.hidden = true;
       var btn = form.querySelector('button[type=submit]');
       if (btn) btn.disabled = true;
-      fetch('/', { method: 'POST', body: new FormData(form) })
+      // Eerst naar Recruitee (via de Netlify-functie). Lukt dat niet, dan als gewoon Netlify-formulier (mail).
+      var data = new FormData(form);
+      var cvf = form.querySelector('input[type=file]');
+      var tooBig = cvf && cvf.files[0] && cvf.files[0].size > 4 * 1024 * 1024;
+      var viaNetlify = function () { return fetch('/', { method: 'POST', body: new FormData(form) }); };
+      (tooBig ? viaNetlify() : fetch('/.netlify/functions/apply', { method: 'POST', headers: { Accept: 'application/json' }, body: data })
+        .then(function (res) { return res.ok ? res : viaNetlify(); }, viaNetlify))
         .then(function (res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           wrap.hidden = true; sent.hidden = false; form.reset();
