@@ -16,6 +16,38 @@ const back = (req, flag) => {
 };
 const reply = (req, status, body) => (wantsJson(req) ? json(status, body) : back(req, status === 200 ? 'verzonden' : 'fout'));
 
+// Contactformulier (/contact): elk bericht komt in Recruitee bij de vacature "Maak kennis met Workspace 365",
+// ook zonder cv. Onderwerp, team, LinkedIn en het bericht staan in de motivatie. Lukt het niet, dan valt
+// site.js terug op het gewone Netlify-formulier (mail), zodat er geen bericht verloren gaat.
+async function contact(req, form, base, token) {
+  const offer = process.env.RECRUITEE_CONTACT_OFFER || 'maak-kennis-met-workspace-365';
+  const name = [form.get('first'), form.get('last')].map((v) => String(v || '').trim()).filter(Boolean).join(' ');
+  const email = String(form.get('email') || '').trim();
+  const phone = String(form.get('phone') || '').trim();
+  const cv = form.get('cv');
+  if (!name || !/^\S+@\S+\.\S+$/.test(email)) return json(400, { error: 'fields' });
+  if (!form.get('consent')) return json(400, { error: 'consent' });
+  if (cv instanceof File && cv.size > MAX_FILE) return json(413, { error: 'size' });
+  const lines = [
+    ['Onderwerp', form.get('about')],
+    ['Team', form.get('team')],
+    ['LinkedIn', form.get('linkedin')],
+  ].filter(([, v]) => String(v || '').trim()).map(([k, v]) => k + ': ' + String(v).trim());
+  const message = String(form.get('message') || '').trim();
+  const out = new FormData();
+  out.append('candidate[name]', name);
+  out.append('candidate[email]', email);
+  if (phone) out.append('candidate[phone]', phone);
+  if (cv instanceof File && cv.size > 0) out.append('candidate[cv]', cv, cv.name);
+  out.append('candidate[cover_letter]', (lines.join('\n') + (message ? '\n\n' + message : '')).slice(0, 10000));
+  const res = await fetch(`${base}/api/offers/${offer}/candidates`, { method: 'POST', headers: { 'X-Careers-Sites-Token': token }, body: out });
+  if (!res.ok) {
+    console.error('Recruitee (contact) antwoordde', res.status, (await res.text()).slice(0, 300));
+    return json(502, { error: 'recruitee' });
+  }
+  return json(200, { ok: true });
+}
+
 export default async (req) => {
   if (req.method !== 'POST') return json(405, { error: 'method' });
   const token = process.env.RECRUITEE_CAREERS_TOKEN;
@@ -26,6 +58,7 @@ export default async (req) => {
   try { form = await req.formData(); } catch { return reply(req, 400, { error: 'invalid' }); }
 
   if (form.get('bot-field')) return reply(req, 200, { ok: true }); // honeypot: doen alsof het gelukt is
+  if (form.get('form-name') === 'contact') return contact(req, form, base, token);
   const slug = String(form.get('offer') || '');
   const name = String(form.get('name') || [form.get('first'), form.get('last')].filter(Boolean).join(' ')).trim();
   const email = String(form.get('email') || '').trim();
