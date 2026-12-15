@@ -49,6 +49,36 @@
 
 # Gesloten vacatures: terug naar het overzicht.
 [[redirects]]
+  from = "/nl/vacatures/senior-customer-success-manager/"
+  to = "/nl/vacatures/"
+  status = 301
+
+[[redirects]]
+  from = "/en/open-roles/senior-customer-success-manager/"
+  to = "/en/open-roles/"
+  status = 301
+
+[[redirects]]
+  from = "/nl/vacatures/senior-sales-development-representative/"
+  to = "/nl/vacatures/"
+  status = 301
+
+[[redirects]]
+  from = "/en/open-roles/senior-sales-development-representative/"
+  to = "/en/open-roles/"
+  status = 301
+
+[[redirects]]
+  from = "/nl/vacatures/junior-sales-development-representative/"
+  to = "/nl/vacatures/"
+  status = 301
+
+[[redirects]]
+  from = "/en/open-roles/junior-sales-development-representative/"
+  to = "/en/open-roles/"
+  status = 301
+
+[[redirects]]
   from = "/nl/vacatures/finance-operations-specialist/"
   to = "/nl/vacatures/"
   status = 301
