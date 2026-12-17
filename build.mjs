@@ -64,6 +64,9 @@ const L = {
   en: { job: 'Job', int: 'Internship', hybrid: 'Hybrid', remote: 'Remote', onsite: 'On site', fixed: 'Fixed-term', hrs: 'hrs/week', per: '/ month', locale: 'en-GB' },
 };
 
+// De korte zin onder de vacaturetitel komt uit het veld "Highlight" in Recruitee (NL). De Engelse versie staat in data/pitches.json.
+const highlight = (o) => String(o.highlight || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+
 function toRole(o, lang) {
   const t = L[lang];
   const pitch = pitches[o.slug];
@@ -80,7 +83,7 @@ function toRole(o, lang) {
   return {
     kind,
     title: o.title,
-    pitch: pitch.pitch[lang],
+    pitch: (lang === 'nl' && highlight(o)) || pitch.pitch[lang],
     slug: o.slug,
     url: o.description ? routes[lang].vacatures + o.slug + '/' : RECRUITEE_SITE + '/o/' + o.slug,
     applyUrl: RECRUITEE_SITE + '/o/' + o.slug + '/c/new',
