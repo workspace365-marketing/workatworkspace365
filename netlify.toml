@@ -47,6 +47,14 @@
   to = "/en/open-roles/senior-customer-success-manager/"
   status = 301
 
+# Links uit Recruitee-mails (bijv. toestemming voor het bewaren van gegevens, /v/gdpr/consent/...) gingen vroeger naar
+# jobs.workspace365.net. Dat domein is nu deze site, dus stuur alles onder /v/ door naar Recruitee zelf.
+[[redirects]]
+  from = "/v/*"
+  to = "https://workspace365.recruitee.com/v/:splat"
+  status = 302
+  force = true
+
 # Gesloten vacatures: terug naar het overzicht.
 [[redirects]]
   from = "/nl/vacatures/senior-customer-success-manager/"
